@@ -23,28 +23,28 @@ def retained(fill, tau=6):
     return np.clip(out[-len(fill):], 0, 1)
 
 
-def tables(x, fill, weights, wear, factors=(1, 1)):
+def tables(x, fill, weights, wear, factors=(1, 1), host=SILICA, angle_step=1):
     depth = x[2:4].copy()
     depth[0] -= wear
-    layers = [(mixture(v, fill, WATER), d) for v,d in zip(x[:2], depth)]
+    layers = [(mixture(v, fill, WATER, host), d) for v,d in zip(x[:2], depth)]
     # Independent spherical inclusions. Volume-weighted lognormal third moment.
-    n = SILICA.real
+    n = host.real
     moment = x[4]**3*np.exp(4.5*np.log(x[6])**2)
     relative = ((1-fill) + fill*WATER.real**2)/n**2
     contrast = ((relative-1)/(relative+2))**2
     attenuation = 2*(2*np.pi*n/wl)**4*moment*contrast
-    angles = np.arange(91)
-    result = np.zeros((3, 91, 4))
-    for a in angles[:-1]:
+    angles = np.arange(0, 90 + angle_step, angle_step)
+    result = np.zeros((3, len(angles), 4))
+    for i, a in enumerate(angles[:-1]):
         r, t = optics(layers, a)
         path = sum(factor*v*d/np.sqrt(1-(np.sin(np.radians(a))/index.real)**2)
                    for factor,v,(index,d) in zip(factors,x[:2],layers,strict=True))
         scattered = t*(-np.expm1(-attenuation*path))
         for j, escape in enumerate((0, .5, 1)):
             lost = escape*scattered
-            result[j,a,1] = weights @ (t-lost)
+            result[j,i,1] = weights @ (t-lost)
             heat = 1-r-lost-.5*(t-lost)*(wl>1100)
-            result[j,a,2] = energy @ heat / energy.sum()
+            result[j,i,2] = energy @ heat / energy.sum()
     return result
 
 
@@ -84,4 +84,3 @@ def run():
 
 if __name__ == "__main__":
     run()
-

@@ -9,8 +9,8 @@ from porosity import SILICA, porous
 from refine import fresh, profile
 
 
-def mixture(void, fill, water):
-    solid = (SILICA**2 - 1) / (SILICA**2 + 2)
+def mixture(void, fill, water, host=SILICA):
+    solid = (host**2 - 1) / (host**2 + 2)
     liquid = (water**2 - 1) / (water**2 + 2)
     polar = (1 - void)*solid + void*fill*liquid
     return np.sqrt((1 + 2*polar)/(1 - polar))

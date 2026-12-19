@@ -1,5 +1,32 @@
 # Solar cooling and nanoporous silica coatings
 
+## Completed coating experiments
+
+How much does a second silica layer help after abrasion? The answer depends on where the material disappears. In a ten-year Las Vegas simulation, redesigning the inner film gained 1.03 kWh/m² (0.023%) when fully stripped patches grew to 30% of the surface. The original design matched that output at 27.91% exposed area. Shallow scratches changed the ranking. These are modeled damage scenarios with prescribed wear. No service life was measured.
+
+| Study | Main question |
+| --- | --- |
+| [Historical weather](historical.png) | Do pore-size rankings persist across years and humidity sources? |
+| [Uniform thinning](compensation.md) | Does a thicker outer film pay for its lower initial output? |
+| [Patch damage](patch_loss.md) | Does the same volume of material loss give the same result? |
+| [Inner-layer redesign](redundancy.md) | Can the lower layer recover energy once exposed? |
+
+![Simulated energy after outer-layer removal](redundancy.png)
+
+### Reproduce the damage studies
+
+Use Python with NumPy 2+, SciPy, pandas, matplotlib and pvlib. Run the following scripts in order from this folder. For example, run `uv run --with pvlib --with matplotlib --with "numpy>=2" python redundancy_plot.py` to check and plot the included daily results. Regeneration overwrites the corresponding tables and plots.
+
+1. Run `historical.py` and `historical_check.py` for the weather comparison. The hourly reference files come from `peaks.py`.
+2. Run `wear.py`, `wear_timing.py` and `wear_tolerance.py` for wear sensitivity.
+3. Run `compensation.py`, `compensation_replay.py` and `compensation_robust.py`.
+4. Run `patch_loss.py`, `patch_comparison.py` and `patch_check.py`.
+5. Run `redundancy.py`, `redundancy_check.py`, `redundancy_plot.py` and `redundancy_control.py`.
+
+Full simulations need internet access. The Las Vegas runs use ERA5 weather via [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) and the humidity check uses [Iowa Environmental Mesonet airport observations](https://mesonet.agron.iastate.edu/request/download.phtml). Raw weather caches are downloaded on demand by [historical.py](historical.py). The daily simulation archives are included for offline analysis.
+
+## Original pore-radius study
+
 How much annual DC energy does a solar module lose if the coating's median pore radius is chosen with a simple rule? This repository compares that rule with an hourly simulation of a two-layer silica coating on glass.
 
 The model combines thin-film optics, a Kelvin condensation threshold, an assumed drying time and three scattering approximations. The prediction rule balances a cubic radius term against two measures of water filling. Its coefficients were fit on seven typical weather years, one per city. The test cities are Anchorage, Boston and Las Vegas.

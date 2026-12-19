@@ -70,7 +70,7 @@ def pore_fill(air, rh, surface, radius, contact=27, spread=1.5):
     return ndtr(np.log(kelvin/radius)/np.log(spread))
 
 
-def simulate(table, site, radius, coupling, contact=27, spread=1.5, retention=None):
+def simulate(table, site, radius, coupling, contact=27, spread=1.5, retention=None, hourly=False):
     sky, _, rh = site
     air = sky[3]
     surface = air.copy()
@@ -86,6 +86,8 @@ def simulate(table, site, radius, coupling, contact=27, spread=1.5, retention=No
         dc, temp = power(*solar.T, sky, .0035, 1)
         target = air + coupling*(temp-air)
         if np.max(abs(target-surface)) < 1e-5:
+            if hourly:
+                return dc, fill
             return dc.sum()/1000, np.average(fill, weights=sky[1]+sky[2])
         surface = (surface+target)/2
     raise RuntimeError("Moisture iteration failed")
@@ -130,6 +132,3 @@ def run():
 
 if __name__ == "__main__":
     run()
-
-
-

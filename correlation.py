@@ -10,27 +10,29 @@ from durability import (NEW, SITES, SILICA, climate, curve, energy, folder, proj
 MODELS = {"independent": None, "volume_match": 6**(-1/3), "long": 1.0}
 
 
-def factors(x, scale, order=12):
+def factors(x, scale, order=12, host=SILICA):
     if scale is None:
         return (1, 1)
     # Exponential covariance volume 8*pi*a^3 versus sphere volume 4*pi*r^3/3.
     # Use the cube-mean radius of the volume-weighted distribution.
     length = scale*x[4]*np.exp(1.5*np.log(x[6])**2)
-    k = 2*np.pi*SILICA.real/wl
+    k = 2*np.pi*host.real/wl
     mu, weights = np.polynomial.legendre.leggauss(order)
     phase = weights*(1+mu**2)*3/8
     shape = sum(w/(1+2*(k*length)**2*(1-c))**2 for c,w in zip(mu,phase))
     return tuple(6*scale**3*(1-v)*shape for v in x[:2])
 
 
-def sweep(model, sites, weights, design, times=(0, 1, 6, 12)):
+def sweep(model, sites, weights, design, times=(0, 1, 6, 12), host=SILICA, radii=None):
     x = design.copy()
     rows = []
-    for radius in np.arange(2, 14.01, .5):
+    if radii is None:
+        radii = np.arange(2, 14.01, .5)
+    for radius in radii:
         x[4] = radius
-        correction = factors(x, MODELS[model])
-        np.testing.assert_allclose(correction, factors(x, MODELS[model], 24), atol=1e-11, rtol=0)
-        grid = np.array([tables(x, f, weights, 0, correction)[1] for f in np.linspace(0,1,21)])
+        correction = factors(x, MODELS[model], host=host)
+        np.testing.assert_allclose(correction, factors(x, MODELS[model], 24, host), atol=1e-11, rtol=0)
+        grid = np.array([tables(x, f, weights, 0, correction, host)[1] for f in np.linspace(0,1,21)])
         for key, site in sites.items():
             light = np.array([project(np.arange(91), t, site) for t in grid])
             for tau in times:
@@ -68,4 +70,3 @@ def run():
 
 if __name__ == "__main__":
     run()
-

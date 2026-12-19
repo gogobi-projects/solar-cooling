@@ -11,8 +11,9 @@ RADII = np.arange(2,14.01,.5)
 TRAIN = (0,1,6,12)
 
 
-def features(station, times, weights, x):
-    site = climate(station)
+def features(station, times, weights, x, site=None, radii=RADII):
+    if site is None:
+        site = climate(station)
     sky, _, rh = site
     light = illumination([(magnesium_fluoride(),133.493)], weights, site)
     dc, temp = power(*light, sky, .0035, 1)
@@ -22,7 +23,7 @@ def features(station, times, weights, x):
     result = {}
     for tau in times:
         rows = []
-        for radius in RADII:
+        for radius in radii:
             fill = pore_fill(air,rh,surface,radius,*x[5:])
             if tau:
                 fill = retained(fill,tau)

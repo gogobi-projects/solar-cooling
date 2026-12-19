@@ -1,0 +1,4 @@
+__pycache__/
+.venv/
+vegas_asos.csv
+vegas_era5.json

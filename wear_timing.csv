@@ -1,0 +1,7 @@
+timing,mode,break_even_nm_or_area_pct,gain_complete_loss_pct
+Early (first year),uniform,91.8991617123129,-1.2092629387964626
+Early (first year),patch,41.88555300332686,-1.2228152691894922
+Steady (ten years),uniform,164.66430358254235,-0.10310425350794628
+Steady (ten years),patch,79.55540041411288,-0.2264904739018636
+Late (last year),uniform,,0.7849163683422589
+Late (last year),patch,,0.7716904573091599
