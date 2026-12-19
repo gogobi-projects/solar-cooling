@@ -1,5 +1,7 @@
 # Solar cooling and nanoporous silica coatings
 
+# chalked project
+
 ## Completed coating experiments
 
 How much does a second silica layer help after abrasion? The answer depends on where the material disappears. In a ten-year Las Vegas simulation, redesigning the inner film gained 1.03 kWh/m² (0.023%) when fully stripped patches grew to 30% of the surface. The original design matched that output at 27.91% exposed area. Shallow scratches changed the ranking. These are modeled damage scenarios with prescribed wear. No service life was measured.
